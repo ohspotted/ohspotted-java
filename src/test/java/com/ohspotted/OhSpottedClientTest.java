@@ -174,7 +174,7 @@ class OhSpottedClientTest {
   @Test
   void apiError() {
     transport.responder = request -> json(401, "{\"error\":\"Invalid API Key\"}");
-    OhSpottedApiException error = assertThrows(OhSpottedApiException.class, () -> client.request("GET", "/account", Map.of()));
+    OhSpottedApiException error = assertThrows(OhSpottedApiException.class, () -> client.request("GET", "/usage", Map.of()));
     assertEquals(401, error.status());
     assertEquals("Invalid API Key", error.getMessage());
     assertEquals("Invalid API Key", error.responseBody().get("error").asText());
@@ -184,7 +184,7 @@ class OhSpottedClientTest {
   @Test
   void nonJsonErrorBody() {
     transport.responder = request -> new RawResponse(502, Map.of(), "Bad gateway".getBytes(StandardCharsets.UTF_8));
-    OhSpottedApiException error = assertThrows(OhSpottedApiException.class, () -> client.request("GET", "/account", Map.of()));
+    OhSpottedApiException error = assertThrows(OhSpottedApiException.class, () -> client.request("GET", "/usage", Map.of()));
     assertEquals(502, error.status());
     assertEquals("Bad gateway", new String(error.rawResponse().body(), StandardCharsets.UTF_8));
   }
@@ -194,14 +194,14 @@ class OhSpottedClientTest {
     OhSpottedClient failing = OhSpottedClient.builder().apiKey("k").maxRetries(0).transport(request -> {
       throw new IOException("network down");
     }).build();
-    assertThrows(OhSpottedTransportException.class, () -> failing.request("GET", "/account", Map.of()));
+    assertThrows(OhSpottedTransportException.class, () -> failing.request("GET", "/usage", Map.of()));
   }
 
   @Test
   void decodesIntoTypes() {
     transport.responder = request -> json(200, "{\"value\":42}");
     record Payload(int value) {}
-    assertEquals(42, client.request("GET", "/account", Map.of()).as(Payload.class).value());
+    assertEquals(42, client.request("GET", "/usage", Map.of()).as(Payload.class).value());
   }
 
   @Test
@@ -217,7 +217,7 @@ class OhSpottedClientTest {
       }
       return json(200, "{}");
     }).build();
-    assertTrue(flaky.request("GET", "/account", Map.of()).isJson());
+    assertTrue(flaky.request("GET", "/usage", Map.of()).isJson());
     assertEquals(3, calls[0]);
   }
 
@@ -225,16 +225,16 @@ class OhSpottedClientTest {
   void retryLimitsAndClientErrors() {
     OhSpottedClient limited = OhSpottedClient.builder().apiKey("k").transport(transport).maxRetries(2).retryDelay(java.time.Duration.ofMillis(1)).build();
     transport.responder = request -> json(503, "{}");
-    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/account", Map.of()));
+    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/usage", Map.of()));
     assertEquals(3, transport.requests.size());
     transport.responder = request -> json(402, "{}");
-    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/account", Map.of()));
+    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/usage", Map.of()));
     assertEquals(4, transport.requests.size());
     transport.responder = request -> json(500, "{}");
-    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/account", Map.of(), RequestOptions.builder().maxRetries(0).build()));
+    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/usage", Map.of(), RequestOptions.builder().maxRetries(0).build()));
     assertEquals(5, transport.requests.size());
     transport.responder = request -> json(429, "{}");
-    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/account", Map.of()));
+    assertThrows(OhSpottedApiException.class, () -> limited.request("GET", "/usage", Map.of()));
     assertEquals(6, transport.requests.size());
   }
 
@@ -251,7 +251,7 @@ class OhSpottedClientTest {
         return calls[0] == 1 ? json(401, "{\"error\":\"" + c.getKey() + "\"}") : json(200, "{}");
       }).build();
       try {
-        limited.request("GET", "/account", Map.of());
+        limited.request("GET", "/usage", Map.of());
       } catch (OhSpottedApiException e) {
         // expected for the non-retried cases
       }
@@ -263,7 +263,7 @@ class OhSpottedClientTest {
   void readsNestedErrorMessage() {
     OhSpottedClient failing = OhSpottedClient.builder().apiKey("k").maxRetries(0).transport(request ->
         json(402, "{\"error\":{\"code\":\"no_credits\",\"message\":\"No credits left\"}}")).build();
-    OhSpottedApiException error = assertThrows(OhSpottedApiException.class, () -> failing.request("GET", "/account", Map.of()));
+    OhSpottedApiException error = assertThrows(OhSpottedApiException.class, () -> failing.request("GET", "/usage", Map.of()));
     assertEquals("No credits left", error.errorMessage());
     assertEquals("no_credits", error.errorCode());
     client.addTarget(AddTargetParams.builder().url("https://www.linkedin.com/company/linkedin").build());

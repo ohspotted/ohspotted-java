@@ -12,7 +12,7 @@ public final class RequestExample {
   public static void main(String[] args) throws Exception {
     OhSpottedClient client = OhSpottedClient.fromEnv();
     try {
-      ApiResponse response = client.request("GET", "/account", Map.of());
+      ApiResponse response = client.request("GET", "/usage", Map.of());
       System.out.println(response.text());
     } catch (OhSpottedApiException e) {
       System.err.println("HTTP " + e.status() + ": " + e.getMessage());

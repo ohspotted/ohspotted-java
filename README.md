@@ -61,7 +61,7 @@ Each method uses the HTTP verb of its endpoint. `GET` and `DELETE` send paramete
 ## Any endpoint
 
 ```java
-ApiResponse response = client.request("GET", "/account", Map.of());
+ApiResponse response = client.request("GET", "/usage", Map.of());
 ```
 
 ## Errors
