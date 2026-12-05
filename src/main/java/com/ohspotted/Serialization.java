@@ -16,8 +16,6 @@ import java.util.regex.Pattern;
 final class Serialization {
   static final ObjectMapper MAPPER = new ObjectMapper();
   private static final Pattern PATH_PARAM = Pattern.compile("\\{([^}]+)\\}");
-  /** The API reads wait from the query string on POST /products/{id}/check. */
-  private static final Map<String, List<String>> QUERY_STRING_PARAMS = Map.of("/products/{id}/check", List.of("wait"));
 
   private Serialization() {}
 
@@ -45,14 +43,7 @@ final class Serialization {
     }
     matcher.appendTail(path);
     if ("POST".equals(method) || "PATCH".equals(method)) {
-      List<String> globals = new ArrayList<>();
-      for (String name : QUERY_STRING_PARAMS.getOrDefault(pathTemplate, List.of())) {
-        Object value = remaining.remove(name);
-        if (value != null) {
-          globals.add(encode(name) + "=" + encode(wireString(name, value)));
-        }
-      }
-      return new Serialized(path.toString(), String.join("&", globals), remaining);
+      return new Serialized(path.toString(), "", remaining);
     }
     List<String> pairs = new ArrayList<>();
     remaining.forEach((name, value) -> {

@@ -94,21 +94,18 @@ class OhSpottedClientTest {
   }
 
   @Test
-  void waitLocationDependsOnTheEndpoint() throws IOException {
-    client.request("POST", "/products/{id}/check", Map.of("id", "p1", "wait", true));
-    assertEquals("wait=true", transport.requests.get(0).uri().getRawQuery());
-    assertEquals(MAPPER.readTree("{}"), MAPPER.readTree(transport.requests.get(0).body()));
-    client.request("POST", "/products", Map.of("wait", true));
-    assertEquals(null, transport.requests.get(1).uri().getRawQuery());
-    assertEquals(MAPPER.readTree("{\"wait\":true}"), MAPPER.readTree(transport.requests.get(1).body()));
+  void postSendsParametersInTheBody() throws IOException {
+    client.request("POST", "/targets", Map.of("url", "https://www.linkedin.com/company/linkedin"));
+    assertEquals(null, transport.requests.get(0).uri().getRawQuery());
+    assertEquals(MAPPER.readTree("{\"url\":\"https://www.linkedin.com/company/linkedin\"}"), MAPPER.readTree(transport.requests.get(0).body()));
   }
 
   @Test
   void patchAndDelete() throws IOException {
-    client.request("PATCH", "/products/{id}", Map.of("id", "p1", "paused", true));
+    client.request("PATCH", "/targets/{id}", Map.of("id", "p1", "paused", true));
     assertEquals("PATCH", transport.requests.get(0).method());
     assertEquals(MAPPER.readTree("{\"paused\":true}"), MAPPER.readTree(transport.requests.get(0).body()));
-    client.request("DELETE", "/products/{id}", Map.of("id", "p1"));
+    client.request("DELETE", "/targets/{id}", Map.of("id", "p1"));
     assertEquals("DELETE", transport.requests.get(1).method());
     assertEquals(null, transport.requests.get(1).body());
   }
