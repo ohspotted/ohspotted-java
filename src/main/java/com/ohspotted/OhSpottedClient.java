@@ -40,7 +40,7 @@ public final class OhSpottedClient {
   public static final String API_KEY_ENVIRONMENT_VARIABLE = "OHSPOTTED_API_KEY";
 
   /** SDK version sent in the User-Agent header. */
-  public static final String VERSION = "0.1.0";
+  public static final String VERSION = "0.3.0";
 
   /** Tasks run at the same time by {@link #batch}. */
   public static final int DEFAULT_CONCURRENCY = 10;

@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.ohspotted</groupId>
   <artifactId>ohspotted</artifactId>
-  <version>0.1.0</version>
+  <version>0.3.0</version>
   <packaging>jar</packaging>
   <name>OhSpotted Java SDK</name>
   <description>Official Java SDK for the OhSpotted LinkedIn change tracking API.</description>
